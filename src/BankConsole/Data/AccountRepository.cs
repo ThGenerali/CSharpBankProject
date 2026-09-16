@@ -1,4 +1,5 @@
 ﻿using CSharpBankProject.src.BankConsole.Models;
+using CSharpBankProject.src.BankConsole.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,22 +8,35 @@ using System.Threading.Tasks;
 
 namespace CSharpBankProject.src.BankConsole.Data
 {
-    internal class AccountRepository
+    //AccountRepository class is responsible to work with the Account data in the banking file.
+    internal class AccountRepository : IAccountRepository
     {
-        //properties
-        private Dictionary<Guid, Account> Accounts { get; set; }
-        //methods
-        //constructor
-        public AccountRepository()
+        
+        public Account GetAccountByUserID(Guid userId)
         {
-            Accounts = new Dictionary<Guid, Account>();
+            //Accounts.TryGetValue(userId, out Account account);
+            return;
         }
-
-        //AddAccount
         public void AddAccount(Guid Id, Account account)
         {
-            Accounts.Add(Id, account);
+            //Accounts.Add(Id, account);
         }
+
+        public void DeleteAccount(Guid Id)
+        {
+            //Accounts.Remove(Id);
+        }
+
+        public void UpdateAccount(Guid Id, Account account)
+        {
+            //Accounts[Id] = account;
+        }
+
+        //These methods below will be moved to the ServiceRepository class, as they are more related to the business logic of the banking application rather than the data access layer.
+        //
+        //
+        //
+        //
 
         //Verify if an account with the given account number exists in the Accounts dictionary
         public bool VerifyAccountExists(int accountNumber, bool neededFalseResult = false)
@@ -113,11 +127,7 @@ namespace CSharpBankProject.src.BankConsole.Data
             return accountNumber;
         }
 
-        public Account GetAccountByUserId(Guid userId)
-        {
-            Accounts.TryGetValue(userId, out Account account);
-            return account;
-        }
+        
 
         public int GetAccountPin(Guid id)
         {

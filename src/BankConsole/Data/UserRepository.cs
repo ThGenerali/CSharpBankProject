@@ -1,4 +1,5 @@
 ﻿using CSharpBankProject.src.BankConsole.Models;
+using CSharpBankProject.src.BankConsole.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +9,7 @@ using System.Threading.Tasks;
 namespace CSharpBankProject.src.BankConsole.Data
 {
     //UserRepository class is responsible for managing user accounts in the banking application. It maintains a collection of user accounts and provides methods to add, retrieve, and manage user data.
-    internal class UserRepository
+    internal class UserRepository : IUserRepository
     {
         public Dictionary<Guid, User> Users { get; private set; }
         public UserRepository()
