@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace CSharpBankProject.src.BankConsole.Data
 {
-    //AccountRepository class is responsible to work with the Account data in the banking file.
+    //The AccountRepository class is responsible for managing the accounts in the banking application. It implements the IAccountRepository interface, which defines the methods for accessing and manipulating account data.
     internal class AccountRepository : IAccountRepository
     {
         

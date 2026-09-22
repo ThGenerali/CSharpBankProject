@@ -10,9 +10,10 @@ namespace CSharpBankProject.src.BankConsole.Interfaces
 {
     internal interface IAccountRepository
     {
-        Account? GetAccountByUserID(Guid userId);
-        void AddAccount(Guid userId, Account account);
-        void DeleteAccount(Guid userId); 
-        void UpdateAccount(Guid userId, Account account);
+
+        Account? GetOwnAccount(Guid Id);
+        Account? GetTargetAccount(int AccountNumber);
+        void AddAccount(Account account);
+        void UpdateAccount(Guid Id, Account account, string UpdateType);
     }
 }

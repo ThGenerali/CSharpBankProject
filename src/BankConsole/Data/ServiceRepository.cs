@@ -13,6 +13,8 @@ namespace CSharpBankProject.src.BankConsole.Data
     {
         private UserRepository userRepository = new UserRepository();
         private AccountRepository accountRepository = new AccountRepository();
+        private JsonAccountRepository jsonAccountRepository = new JsonAccountRepository();
+        private JsonUserRepository jsonUserRepository = new JsonUserRepository();
 
 
         public class AccountSession

@@ -9,8 +9,9 @@ namespace CSharpBankProject.src.BankConsole.Interfaces
 {
     internal interface IUserRepository
     {
-        User? GetUserByUsername(string username);
-        void AddUser(Guid userId, User user);
+        User? GetOwnUser(string username, string password);
+        User? GetTargetUser(Guid Id);
+        void AddUser(User user);
 
     }
 }

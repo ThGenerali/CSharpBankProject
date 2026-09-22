@@ -4,27 +4,27 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.NetworkInformation;
-using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace CSharpBankProject.src.BankConsole.Models
 {
     internal class Account
     {
-        public int AccountNumber { get; init; }
-        public decimal Balance { get; set; }
-        public int Pin { get; private set; }
-        public User User { get; }
-        private AccountRepository AccountRepository { get; }
-        public string BalanceCurrency => Balance.ToString("0.00"); 
+        [JsonPropertyName("Id")]
+        private Guid Id { get; set; }
+        [JsonPropertyName("Account")]
+        private int AccountNumber { get; init; }
+        [JsonPropertyName("Balance")]
+        public decimal Balance { get;  set; }
+        [JsonPropertyName("PIN")]
+        public int Pin { get; set; }
 
-        public Account(int accountNumber, decimal balance, int pin, User user, AccountRepository accountRepository)
+        public Account(int accountNumber, decimal balance, int pin)
         { 
             this.AccountNumber = accountNumber;
             this.Balance = balance;
             this.Pin = pin;
-            this.User = user;
-            this.AccountRepository = accountRepository;
         }
 
         enum TransactionType
