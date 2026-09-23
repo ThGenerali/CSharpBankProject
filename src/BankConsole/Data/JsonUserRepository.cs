@@ -25,7 +25,7 @@ namespace CSharpBankProject.src.BankConsole.Data
                 string storedUsername = user.GetProperty("Username").GetString() ?? string.Empty;
                 string storedPassword = user.GetProperty("Password").GetString() ?? string.Empty;
 
-                if (storedUsername == username && storedPassword == password)
+                if (storedUsername.Trim() == username && storedPassword == password)
                 {
                     User? ownUser = JsonSerializer.Deserialize<User>(user.GetRawText());
                     return ownUser;

@@ -12,7 +12,7 @@ namespace CSharpBankProject.src.BankConsole.Models
     internal class Account
     {
         [JsonPropertyName("Id")]
-        private Guid Id { get; set; }
+        public Guid Id { get; set; }
         [JsonPropertyName("Account")]
         private int AccountNumber { get; init; }
         [JsonPropertyName("Balance")]
@@ -20,8 +20,9 @@ namespace CSharpBankProject.src.BankConsole.Models
         [JsonPropertyName("PIN")]
         public int Pin { get; set; }
 
-        public Account(int accountNumber, decimal balance, int pin)
+        public Account(Guid Id, int accountNumber, decimal balance, int pin)
         { 
+            this.Id = Id;
             this.AccountNumber = accountNumber;
             this.Balance = balance;
             this.Pin = pin;

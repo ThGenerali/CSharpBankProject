@@ -1,13 +1,12 @@
 ﻿using CSharpBankProject.src.BankConsole.Menus;
-using CSharpBankProject.src.BankConsole.Services;
 using System.Collections;
 
 namespace CSharpBankProject.src.BankConsole
 {
     internal class Program
     {
-        private static Services.Services services = new Services.Services();
-        private static ConsoleInterface consoleMenu = new ConsoleInterface();
+        private static Services services = new Services.Services();
+        private static MainMenu consoleMenu = new MainMenu();
         public static void Main(string[] args)
         {
             int menuChoice = 0;

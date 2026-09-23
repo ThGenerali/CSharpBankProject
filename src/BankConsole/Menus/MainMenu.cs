@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace CSharpBankProject.src.BankConsole.Menus
 {
-    public class ConsoleInterface
+    public class MainMenu
     {
         void Title()
         {
