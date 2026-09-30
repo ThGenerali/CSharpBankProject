@@ -5,7 +5,7 @@ namespace CSharpBankProject.src.BankConsole
 {
     internal class Program
     {
-        private static Services services = new Services.Services();
+        private static ServicesMenu servicesMenu = new ServicesMenu();
         private static MainMenu consoleMenu = new MainMenu();
         public static void Main(string[] args)
         {
@@ -17,7 +17,7 @@ namespace CSharpBankProject.src.BankConsole
                 switch (menuChoice)
                 {
                     case 1:
-                        var loginService = services.LoginMenu();
+                        var loginService = servicesMenu.LoginMenu();
                         int accountMenuChoice = loginService != default ? consoleMenu.AccountMenu(loginService.UserName, loginService.Balance) : 4;
                         Console.Clear();
                         while (accountMenuChoice != 4)
@@ -25,13 +25,13 @@ namespace CSharpBankProject.src.BankConsole
                             switch (accountMenuChoice)
                             {
                                 case 1:
-                                    services.Transaction();
+                                    servicesMenu.Transaction();
                                     break;
                                 case 2:
-                                    services.ShowAccountDetailsMenu();
+                                    servicesMenu.ShowAccountDetailsMenu();
                                     break;
                                 case 3:
-                                    services.ChangePinMenu();
+                                    servicesMenu.ChangePinMenu();
                                     Console.Clear();
                                     break;
                                 case 4:
@@ -43,13 +43,13 @@ namespace CSharpBankProject.src.BankConsole
                                     System.Threading.Thread.Sleep(1000);
                                     break;
                             }
-                            accountMenuChoice = consoleMenu.AccountMenu(loginService.UserName, services.GetUpdatedBalance());
+                            accountMenuChoice = consoleMenu.AccountMenu(loginService.UserName, servicesMenu.GetUpdatedBalance());
                             Console.Clear();
                         }
                             
                         break;
                     case 2:
-                        services.RegisterUser();
+                        servicesMenu.RegisterUser();
                         break;
                     case 3:
                         Console.WriteLine("See you later!");

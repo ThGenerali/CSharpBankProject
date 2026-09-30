@@ -50,6 +50,10 @@ namespace CSharpBankProject.src.BankConsole.Services
         //End of Register methods
 
         //Account methods
+        public string GetUserNameByAccountNumber(int accountNumber)
+        {
+            return accountService.GetUserNameByAccountNumber(accountNumber);
+        }
         public void Deposit(decimal amount, int pin)
         {
             accountService.Deposit(amount, pin);

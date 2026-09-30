@@ -16,7 +16,7 @@ namespace CSharpBankProject.src.BankConsole.Menus
     internal class ServicesMenu
     {
         TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
-        private ServicesMenu services = new ServicesMenu();
+        private Services.Services servicesRepository = new Services.Services();
 
         public void RegisterUser()
         {
@@ -30,7 +30,7 @@ namespace CSharpBankProject.src.BankConsole.Menus
                 string surname = Console.ReadLine();
                 surname = textInfo.ToTitleCase(surname.ToLower());
                 Console.Clear();
-                if (serviceRepository.verifyNameAndSurname(name, surname))
+                if (servicesRepository.VerifyUsername(name, surname))
                 {
                     Console.WriteLine($"Are you sure you want to register with the name: {name.Trim()} {surname.Trim()}? (y/n)");
                     char confirmation = Console.ReadKey().KeyChar;
@@ -45,7 +45,7 @@ namespace CSharpBankProject.src.BankConsole.Menus
                         Console.WriteLine("Please confirm your password: ");
                         string confirmPassword = Console.ReadLine();
                         Console.Clear();
-                        if (!string.IsNullOrEmpty(password) && !string.IsNullOrEmpty(confirmPassword) && serviceRepository.VerifyRegisterPassword(password, confirmPassword))
+                        if (!string.IsNullOrEmpty(password) && !string.IsNullOrEmpty(confirmPassword) && servicesRepository.RegisterPassword(password, confirmPassword))
                         {
                             bool validPin = false;
                             while (!validPin)
@@ -53,10 +53,10 @@ namespace CSharpBankProject.src.BankConsole.Menus
                                 Console.WriteLine("Please enter your4-digit PIN: ");
                                 int pin = int.Parse(Console.ReadLine());
                                 Console.Clear();
-                                if (serviceRepository.Verify4DigitPin(pin))
+                                if (servicesRepository.VerifyPin(pin))
                                 {
                                     validPin = true;
-                                    serviceRepository.RegisterUser(name, username, password, pin);
+                                    servicesRepository.RegisterUser(name, username, password, pin);
                                     Console.WriteLine($"The user {username} has been registred!");
                                 }
                             }
@@ -87,10 +87,7 @@ namespace CSharpBankProject.src.BankConsole.Menus
                 Console.WriteLine("Logging in...");
                 Thread.Sleep(3000);
                 Console.Clear();
-                var userAccount = loginService.Login(nameLogin, password);
-                accountService.StartSession(userAccount, .GetOwnAccount(userAccount.Id));
-                //if (userAccount != default)
-                //{
+                var userAccount = servicesRepository.Login(nameLogin, password);
                 Console.WriteLine("Login successful.");
                 Thread.Sleep(1500);
                 Console.Clear();
@@ -131,7 +128,7 @@ Please select a transaction type:
                         Console.Clear();
                         Console.WriteLine("Processing deposit...");
                         Thread.Sleep(2000);
-                        serviceRepository.Deposit(depositAmount, depositPin);
+                        servicesRepository.Deposit(depositAmount, depositPin);
                         Thread.Sleep(2000);
                         Console.Clear();
                     }
@@ -155,7 +152,7 @@ Please select a transaction type:
                         Console.Clear();
                         Console.WriteLine("Processing withdrawal...");
                         Thread.Sleep(2000);
-                        serviceRepository.Withdraw(withdrawAmount, withdrawPin);
+                        servicesRepository.Withdraw(withdrawAmount, withdrawPin);
                         Thread.Sleep(2000);
                         Console.Clear();
                     }
@@ -173,7 +170,7 @@ Please select a transaction type:
                         Console.WriteLine("Please enter the target account number: ");
                         int targetAccountNumber = Convert.ToInt32(Console.ReadLine());
                         Console.Clear();
-                        var targetAccountName = serviceRepository.GetUserNameByAccountNumber(targetAccountNumber);
+                        var targetAccountName = servicesRepository.GetUserNameByAccountNumber(targetAccountNumber);
                         if (!string.IsNullOrEmpty(targetAccountName))
                         {
                             Console.WriteLine($"You are transferring to {targetAccountName}. Are you sure? (y/n)");
@@ -194,7 +191,7 @@ Please select a transaction type:
                             Console.Clear();
                             Console.WriteLine("Processing transfer...");
                             Thread.Sleep(2000);
-                            serviceRepository.Transfer(targetAccountNumber, transferAmount, transferPin);
+                            servicesRepository.Transfer(targetAccountNumber, transferAmount, transferPin);
                             Console.Clear();
                         }
                     }
@@ -225,11 +222,11 @@ Please select a transaction type:
                 int currentPin = int.TryParse(Console.ReadLine(), out int tempCurrentPin) ? tempCurrentPin : 0;
                 Console.WriteLine("Please enter your new PIN: ");
                 int newPin = int.TryParse(Console.ReadLine(), out int tempNewPin) ? tempNewPin : 0;
-                if (serviceRepository.Verify4DigitPin(newPin) && serviceRepository.Verify4DigitPin(currentPin))
+                if (servicesRepository.VerifyPin(newPin) && servicesRepository.VerifyPin(currentPin))
                 {
                     Console.WriteLine("Processing PIN change...");
                     Thread.Sleep(1000);
-                    serviceRepository.UpdatePin(currentPin, newPin);
+                    servicesRepository.UpdatePin(currentPin, newPin);
                 }
                 Thread.Sleep(1500);
             }
@@ -252,7 +249,7 @@ Please select a transaction type:
                 Console.WriteLine("Retrieving account details...");
                 Thread.Sleep(2000);
                 Console.Clear();
-                var accountDetails = serviceRepository.DisplayAccountInfo(pin);
+                var accountDetails = servicesRepository.DisplayAccountInfo(pin);
                 if (accountDetails != default) {Console.WriteLine($"Account Details:\n\nName: {accountDetails.UserName}\nAccount Number: {accountDetails.AccountNumber}\nBalance: {accountDetails.Balance}");
                 }
                 Console.WriteLine("\nPress any key to return to the main menu.");
@@ -270,7 +267,7 @@ Please select a transaction type:
 
         public string GetUpdatedBalance()
         {
-            return serviceRepository.GetUpdatedBalance();
+            return servicesRepository.GetUpdatedBalance();
         }
     }
 }
