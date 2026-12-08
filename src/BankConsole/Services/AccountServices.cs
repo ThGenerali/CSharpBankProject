@@ -2,6 +2,7 @@
 using CSharpBankProject.src.BankConsole.Models;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,6 +26,13 @@ namespace CSharpBankProject.src.BankConsole.Services
         }
         public Session accountSession;
 
+        enum transactionType
+        {
+            Deposit,
+            Withdraw,
+            Transfer
+        }
+
         public void StartSession(User user, Guid id)
         {
             accountSession = new Session(user, accountRepository.GetOwnAccount(id));
@@ -41,26 +49,127 @@ namespace CSharpBankProject.src.BankConsole.Services
             throw new KeyNotFoundException("Account not found.");
         }
 
-        public void Deposit(decimal amount, int pin) { accountSession.Account.Deposit(amount, pin); }
+        //build one transaction method with enum to get a type of transaction and then select the way method will perform. 
+        public void Transaction(int targetAccountNumber, decimal amount, int pin, string type) 
+        {
+            switch (type)
+            {
+                case "Deposit":
+                    if(VerifyNeededTransactionData(false, true, 0, pin, "pin"))
+                    { 
+                        accountSession.Account.Deposit(amount, accountSession.Account); 
+                    }
+                    break;
 
-        public void Withdraw(decimal amount, int pin) { accountSession.Account.Withdraw(amount, pin); }
+                case "Withdraw":
+                    if (VerifyNeededTransactionData(true, true, amount, pin, "both"))
+                    {
+                        accountSession.Account.Withdraw(amount, accountSession.Account);
+                    }
+                    break;
 
-        public void Transfer(int targetAccountNumber, decimal amount, int pin) { accountSession.Account.Transfer(targetAccountNumber, amount, pin); }
+                case "Transfer":
+                    if (accountSession.Account.AccountNumber == targetAccountNumber)
+                    {
+                        throw new InvalidOperationException("Cannot transfer to the same account.");
+                    }
+                    if (VerifyNeededTransactionData(true, true, amount, pin, "both"))
+                    {
+                        var targetAccount = accountRepository.GetTargetAccount(targetAccountNumber);
+                        if (targetAccount == null)
+                        {
+                            throw new KeyNotFoundException("Target account not found.");
+                        }
+                        if (accountSession.Account.Pin == pin)
+                        {
+                            //withdraw accountsession deposit targetaccount
+                            accountSession.Account.Withdraw(amount, accountSession.Account);
+                            targetAccount.Deposit(amount, targetAccount);
+                        }
+                    }
+                    break;
+            }
+        }
 
-        public void UpdatePin(int currentPin, int newPin) { accountSession.Account.UpdatePin(currentPin, newPin); }
+        public bool VerifyNeededTransactionData(bool amountVerify, bool pinVerify, decimal amount, int pin, string verifyingType)
+        {
+            switch(verifyingType)
+            {
+                case "amount":
+                    if (amountVerify)
+                    {
+                        if (accountSession.Account.Balance >= amount)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("Amount is great than balance.");
+                        }
+                    }
+                    break;
+
+                case "pin":
+                    if (pinVerify)
+                    {
+                        if (accountSession.Account.Pin == pin)
+                        {
+                            return true;
+                        }
+                        else
+                        {
+                            throw new UnauthorizedAccessException("Invalid PIN.");
+                        }
+                    }
+                    break;
+
+                case "both":
+                    if (amountVerify)
+                    {
+                        if (accountSession.Account.Balance >= amount)
+                        {
+                            if (pinVerify)
+                            {
+                                if (accountSession.Account.Pin == pin)
+                                {
+                                    return true;
+                                }
+                                else
+                                {
+                                    throw new UnauthorizedAccessException("Invalid PIN.");
+                                }
+                            }
+                        }
+                        else
+                        {
+                            throw new InvalidOperationException("Amount is great than balance.");
+                        }
+                    }
+                    break;
+            }
+            throw new Exception("Verify operation went wrong! Please, try again."); 
+        }
+        public void UpdatePin(int currentPin, int newPin) 
+        { 
+            if(currentPin == accountSession.Account.Pin && currentPin != newPin)
+            { accountSession.Account.UpdatePin(newPin, accountSession.Account); }
+            else if (currentPin == newPin)
+            { throw new InvalidOperationException("Your PIN is already it."); } 
+            else
+            { throw new UnauthorizedAccessException("Invalid Credentials!"); }
+            
+        }
 
 
         public (string UserName, int AccountNumber, string Balance) DisplayAccountInfo(int pin)
         {
-            var accountInfo = accountSession.Account.DisplayAccountInfo(pin);
-            if (accountInfo != default)
+            if (pin == accountSession.Account.Pin)
             {
-                return (accountInfo.UserName, accountInfo.AccountNumber, accountInfo.Balance);
+                return (accountSession.User.Username, accountSession.Account.AccountNumber, accountSession.Account.Balance.ToString("0.00"));
             }
             else { throw new UnauthorizedAccessException("Invalid PIN."); }
         }
 
         public string GetUpdatedBalance() { return accountSession.Account.Balance.ToString("0.00"); }
     }
-}
 }

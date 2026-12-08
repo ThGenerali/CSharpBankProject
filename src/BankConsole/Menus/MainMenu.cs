@@ -21,7 +21,7 @@ namespace CSharpBankProject.src.BankConsole.Menus
 ");
         }
 
-        public int MainMenu()
+        public int MainMenuI()
         {
             Title();
             Console.WriteLine(@"

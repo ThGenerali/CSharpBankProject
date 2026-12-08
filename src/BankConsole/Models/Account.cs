@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.NetworkInformation;
+using System.Security.Principal;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
@@ -11,10 +12,11 @@ namespace CSharpBankProject.src.BankConsole.Models
 {
     internal class Account
     {
+        JsonAccountRepository accountRepository;
         [JsonPropertyName("Id")]
         public Guid Id { get; set; }
         [JsonPropertyName("Account")]
-        private int AccountNumber { get; init; }
+        public int AccountNumber { get; init; }
         [JsonPropertyName("Balance")]
         public decimal Balance { get;  set; }
         [JsonPropertyName("PIN")]
@@ -28,76 +30,27 @@ namespace CSharpBankProject.src.BankConsole.Models
             this.Pin = pin;
         }
 
-        enum TransactionType
+        public void Deposit(decimal amount, Account account)
         {
-            Deposit,
-            Withdraw,
-            Transfer
-        }
-
-        public void Deposit(decimal amount, int pin)
-        {
-            bool pinVerified = AccountRepository.VerifyAccountPin(User.Id, pin);
-            if (pinVerified)
-            {
-                AccountRepository.UpdateAccountBalance(TransactionType.Deposit.ToString(), AccountNumber, amount);
-                Console.WriteLine($"Deposit of {amount} successful. New balance: {BalanceCurrency}");
-            } else { Console.WriteLine("Incorrect PIN. Deposit failed."); }
+            this.Balance += amount;
+            accountRepository.UpdateAccount(Id, account, "Balance");
+            Console.WriteLine($"Deposit of {amount} successful. New balance: {Balance.ToString("0.00")}");
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
-        public void Withdraw (decimal amount, int pin)
+        public void Withdraw (decimal amount, Account account)
         {
-            bool hasSufficientBalance = AccountRepository.VerifyAccountBalance(User.Id, amount);
-            if (hasSufficientBalance)
-            {
-                bool pinVerified = AccountRepository.VerifyAccountPin(User.Id, pin);
-                if (pinVerified)
-                {
-                    AccountRepository.UpdateAccountBalance(TransactionType.Withdraw.ToString(), AccountNumber, amount);
-                    Console.WriteLine($"Withdrawal of {amount} successful. New balance: {BalanceCurrency}");
-                }
-            }
+            accountRepository.UpdateAccount(Id, account, "Balance");
+            Console.WriteLine($"Withdrawal of {amount} successful. New balance: {Balance.ToString("0.00")}");
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
-        public void Transfer(int recipientAccount, decimal amount, int pin)
+        public void UpdatePin(int newPin, Account account)
         {
-            bool hasSufficientBalance = AccountRepository.VerifyAccountBalance(User.Id, amount);
-            if (hasSufficientBalance)
-            {
-                bool pinVerified = AccountRepository.VerifyAccountPin(User.Id, pin);
-                if (pinVerified)
-                {
-                    var recipientExists = AccountRepository.VerifyAccountExists(recipientAccount);
-                    if (recipientExists)
-                    {
-                        var recipient = AccountRepository.FindAccountByAccountNumber(recipientAccount);
-                        if (recipient == null) { Console.WriteLine("Recipient account not found. Transfer failed."); return; }
-                        AccountRepository.UpdateAccountBalance(TransactionType.Transfer.ToString(), AccountNumber, amount, recipientAccount);
-                        Console.WriteLine($"Transfer of {amount} to {recipient.User.Username}'s account successful. New balance: {BalanceCurrency}");
-                    } 
-                } 
-            } 
-            Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
-
-        }
-
-        public void UpdatePin(int currentPin, int newPin)
-        {
-            bool pinVerified = AccountRepository.VerifyAccountPin(User.Id, currentPin);
-            if (pinVerified)
-            {
-                this.Pin = newPin;
-                Console.WriteLine("PIN updated successfully.");
-            }
+            this.Pin = newPin;
+            accountRepository.UpdateAccount(Id, account, "Pin");
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
-        public (string UserName, int AccountNumber, string Balance) DisplayAccountInfo(int pin)
-        {
-            bool pinVerified = AccountRepository.VerifyAccountPin(User.Id, pin);
-            if (pinVerified) { return (User.Username, AccountNumber, BalanceCurrency); } else { return default; }
-        }
     }
 }

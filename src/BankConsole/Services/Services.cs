@@ -54,20 +54,23 @@ namespace CSharpBankProject.src.BankConsole.Services
         {
             return accountService.GetUserNameByAccountNumber(accountNumber);
         }
+
+        //Update to call a method and giving a type
         public void Deposit(decimal amount, int pin)
         {
-            accountService.Deposit(amount, pin);
+            accountService.Transaction(0, amount, pin, "Deposit");
         }
 
         public void Withdraw(decimal amount, int pin)
         {
-            accountService.Withdraw(amount, pin);
+            accountService.Transaction(0, amount, pin, "Withdraw");
         }
 
         public void Transfer(int targetAccountNumber, decimal amount, int pin)
         {
-            accountService.Transfer(targetAccountNumber, amount, pin);
+            accountService.Transaction(targetAccountNumber, amount, pin, "Transfer");
         }
+        //Update these 3
 
         public void UpdatePin(int currentPin, int newPin)
         {
