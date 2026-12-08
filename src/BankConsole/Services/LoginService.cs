@@ -17,6 +17,7 @@ namespace CSharpBankProject.src.BankConsole.Services
         //Login Methods
         public User Login(string username, string password)
         {
+            //System is lookgig for username.trim() Need fix this problem (username keeps all togheter and rty to search the username normal and then verify the login
             User user = userRepository.GetOwnUser(username.Trim(), password);
             if (user != null)
             {
