@@ -69,7 +69,7 @@ namespace CSharpBankProject.src.BankConsole.Menus
             catch (Exception ex)
             {
                 Console.WriteLine($"An error occurred: {ex.Message}");
-                Thread.Sleep(2000);
+                Console.ReadKey();
                 Console.Clear();
             }
             

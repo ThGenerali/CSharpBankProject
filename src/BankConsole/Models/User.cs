@@ -25,15 +25,5 @@ namespace CSharpBankProject.src.BankConsole.Models
             this.Username = username;
             this.Password = password;
         }
-
-        
-
-        public void UpdatePassword(string newPassword, string currentPassword)
-        {
-            if (UserRepository.VerifyPassword(this.Username, currentPassword))
-            {
-                this.Password = newPassword;
-            }
-        } 
     }
 }

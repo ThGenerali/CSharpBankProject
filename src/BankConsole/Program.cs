@@ -12,7 +12,7 @@ namespace CSharpBankProject.src.BankConsole
             int menuChoice = 0;
             while (menuChoice != 3)
             {
-                menuChoice = consoleMenu.MainMenu();
+                menuChoice = consoleMenu.MainMenuI();
                 Console.Clear();
                 switch (menuChoice)
                 {

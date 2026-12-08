@@ -11,27 +11,34 @@ namespace CSharpBankProject.src.BankConsole.Data
 {
     internal class JsonUserRepository : IUserRepository
     {
-        private const string jsonFIlePath = "Data/DBprototype/User.json";
+        private const string jsonFIlePath = "../../../src/BankConsole/Data/DBprototype/User.json";
         string json = File.ReadAllText(jsonFIlePath);
 
         // Get a user by their username and password from the JSON file
         public User? GetOwnUser(string username, string password)
         {
-            using JsonDocument document = JsonDocument.Parse(json);
-            JsonElement users = document.RootElement.GetProperty("User");
-
-            foreach (JsonElement user in users.EnumerateArray())
+            if (string.IsNullOrEmpty(json))
             {
-                string storedUsername = user.GetProperty("Username").GetString() ?? string.Empty;
-                string storedPassword = user.GetProperty("Password").GetString() ?? string.Empty;
-
-                if (storedUsername.Trim() == username && storedPassword == password)
-                {
-                    User? ownUser = JsonSerializer.Deserialize<User>(user.GetRawText());
-                    return ownUser;
-                }
+                return null;
             }
-            return null;
+            else
+            {
+                using JsonDocument document = JsonDocument.Parse(json);
+                JsonElement users = document.RootElement.GetProperty("User");
+
+                foreach (JsonElement user in users.EnumerateArray())
+                {
+                    string storedUsername = user.GetProperty("Username").GetString() ?? string.Empty;
+                    string storedPassword = user.GetProperty("Password").GetString() ?? string.Empty;
+
+                    if (storedUsername.Trim() == username && storedPassword == password)
+                    {
+                        User? ownUser = JsonSerializer.Deserialize<User>(user.GetRawText());
+                        return ownUser;
+                    }
+                }
+                return null;
+            }
         }
 
         // Get a user by their ID from the JSON file
@@ -56,7 +63,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         public void AddUser(User user)
         {
             string newUser = JsonSerializer.Serialize(user);
-            File.AppendAllText(jsonFIlePath, newUser);
+            File.AppendAllTextAsync(jsonFIlePath, newUser);
         }
     }
 }
