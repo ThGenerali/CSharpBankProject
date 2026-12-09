@@ -11,8 +11,14 @@ namespace CSharpBankProject.src.BankConsole.Services
 {
     internal class AccountServices
     {
-        private UserRepository userRepository = new UserRepository();
-        private AccountRepository accountRepository = new AccountRepository();
+        private UserRepository UserRepository;
+        private AccountRepository AccountRepository;
+
+        public AccountServices(UserRepository userRepository, AccountRepository accountRepository)
+        {
+            this.UserRepository = userRepository;
+            this.AccountRepository = accountRepository;
+        }
         public class Session
         {
             public User User { get; }
@@ -26,24 +32,17 @@ namespace CSharpBankProject.src.BankConsole.Services
         }
         public Session accountSession;
 
-        enum transactionType
-        {
-            Deposit,
-            Withdraw,
-            Transfer
-        }
-
         public void StartSession(User user, Guid id)
         {
-            accountSession = new Session(user, accountRepository.GetOwnAccount(id));
+            accountSession = new Session(user, AccountRepository.GetOwnAccount(id));
         }
 
         public string GetUserNameByAccountNumber(int accountNumber)
         {
-            var account = accountRepository.GetTargetAccount(accountNumber);
+            var account = AccountRepository.GetTargetAccount(accountNumber);
             if (account != null)
             {
-                var user = userRepository.GetTargetUser(account.Id);
+                var user = UserRepository.GetTargetUser(account.Id);
                 return user.Username;
             }
             throw new KeyNotFoundException("Account not found.");
@@ -75,7 +74,7 @@ namespace CSharpBankProject.src.BankConsole.Services
                     }
                     if (VerifyNeededTransactionData(true, true, amount, pin, "both"))
                     {
-                        var targetAccount = accountRepository.GetTargetAccount(targetAccountNumber);
+                        var targetAccount = AccountRepository.GetTargetAccount(targetAccountNumber);
                         if (targetAccount == null)
                         {
                             throw new KeyNotFoundException("Target account not found.");

@@ -12,7 +12,7 @@ namespace CSharpBankProject.src.BankConsole.Models
 {
     internal class Account
     {
-        JsonAccountRepository accountRepository;
+        JsonAccountRepository accountRepository = new JsonAccountRepository();
         [JsonPropertyName("Id")]
         public Guid Id { get; set; }
         [JsonPropertyName("Account")]
@@ -40,6 +40,7 @@ namespace CSharpBankProject.src.BankConsole.Models
 
         public void Withdraw (decimal amount, Account account)
         {
+            this.Balance -= amount;
             accountRepository.UpdateAccount(Id, account, "Balance");
             Console.WriteLine($"Withdrawal of {amount} successful. New balance: {Balance.ToString("0.00")}");
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu

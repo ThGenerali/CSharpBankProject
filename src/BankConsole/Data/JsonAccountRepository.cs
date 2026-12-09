@@ -77,7 +77,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         public void UpdateAccount(Guid Id, Account account, string UpdateType)
         {
             using JsonDocument document = JsonDocument.Parse(json);
-            JsonElement Accounts = document.RootElement.GetProperty("Accounts");
+            JsonElement Accounts = document.RootElement.GetProperty("Account");
 
             foreach(JsonElement accountElement in Accounts.EnumerateArray())
             {

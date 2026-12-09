@@ -1,4 +1,5 @@
 ﻿using CSharpBankProject.src.BankConsole.Models;
+using CSharpBankProject.src.BankConsole.Data;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,9 +10,18 @@ namespace CSharpBankProject.src.BankConsole.Services
 {
     internal class Services
     {
-        private RegisterService registerService = new RegisterService();
-        private LoginService loginService = new LoginService();
-        private AccountServices accountService = new AccountServices();
+        private readonly UserRepository userRepository = new UserRepository();
+        private readonly AccountRepository accountRepository = new AccountRepository();
+        private RegisterService registerService;
+        private LoginService loginService;
+        private AccountServices accountService;
+
+        public Services()
+        {
+            registerService = new RegisterService(userRepository, accountRepository);
+            loginService = new LoginService(userRepository);
+            accountService = new AccountServices(userRepository, accountRepository);
+        }
 
         //Login methods
         private User LoginUser(string username, string password)

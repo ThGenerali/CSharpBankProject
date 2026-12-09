@@ -10,8 +10,14 @@ namespace CSharpBankProject.src.BankConsole.Services
 {
     internal class RegisterService
     {
-        private UserRepository userRepository = new UserRepository();
-        private AccountRepository accountRepository = new AccountRepository();
+        private UserRepository UserRepository;
+        private AccountRepository AccountRepository;
+
+        public RegisterService(UserRepository userRepository, AccountRepository accountRepository)
+        {
+            this.UserRepository = userRepository;
+            this.AccountRepository = accountRepository;
+        }
 
         //Registration Methods
         //VerifyNameAndSurname method checks if the provided name and surname are valid for an existing user account. It verifies that the name and surname are not empty.
@@ -33,15 +39,15 @@ namespace CSharpBankProject.src.BankConsole.Services
         {
             Guid userId = Guid.NewGuid();
             User user = new User(userId, name, username, password);
-            userRepository.AddUser(user);
+            UserRepository.AddUser(user);
             CreateAccount(user, pin);
         }
 
         public void CreateAccount(User user, int pin)
         {
-            int accountNumber = accountRepository.GenerateAccountNumber();
+            int accountNumber = AccountRepository.GenerateAccountNumber();
             Account account = new Account(user.Id, accountNumber, 0m, pin);
-            accountRepository.AddAccount(account);
+            AccountRepository.AddAccount(account);
         }
 
         public bool Verify4DigitPin(int pin)
