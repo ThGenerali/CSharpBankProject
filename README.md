@@ -96,12 +96,12 @@ BankSystem
   Bank Services API
 
 ##📝 Updates ideas (This section serve to set ideas that improve the software performance, design, comments, etc. just to let the software as professional as possible)
-Implement yield return 
+  - Implement yield return 
 
 ##❌ My Main Weakness (This section is to show my main mistakes and weakness through the project while it's development)
-Don't following the sprint task (Doing more in a task letting the git flow a bit messy and confuse)
-Commit comments (Feeling that the comments are missing information to understand what really was done in it)
-Tasks and PR's descriptions (Superficial descriptions. Don't understanding how to write a good description)
+  - Don't following the sprint task (Doing more in a task letting the git flow a bit messy and confuse)
+  - Commit comments (Feeling that the comments are missing information to understand what really was done in it)
+  - Tasks and PR's descriptions (Superficial descriptions. Don't understanding how to write a good description)
 
 
 
