@@ -14,6 +14,6 @@ namespace CSharpBankProject.src.BankConsole.Interfaces
         Account? GetOwnAccount(Guid Id);
         Account? GetTargetAccount(int AccountNumber);
         void AddAccount(Account account);
-        void UpdateAccount(Guid Id, Account account, string UpdateType);
+        void UpdateAccount(Guid Id, string UpdateType, decimal updatedBalance = default, int updatedPin = default);
     }
 }

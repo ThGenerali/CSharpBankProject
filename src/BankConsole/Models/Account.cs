@@ -12,7 +12,7 @@ namespace CSharpBankProject.src.BankConsole.Models
 {
     internal class Account
     {
-        JsonAccountRepository accountRepository = new JsonAccountRepository();
+        AccountRepository accountRepository = new AccountRepository();
         [JsonPropertyName("Id")]
         public Guid Id { get; set; }
         [JsonPropertyName("Account")]
