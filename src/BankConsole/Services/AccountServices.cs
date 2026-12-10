@@ -56,14 +56,14 @@ namespace CSharpBankProject.src.BankConsole.Services
                 case "Deposit":
                     if(VerifyNeededTransactionData(false, true, 0, pin, "pin"))
                     { 
-                        accountSession.Account.Deposit(amount, accountSession.Account); 
+                        accountSession.Account.Deposit(amount); 
                     }
                     break;
 
                 case "Withdraw":
                     if (VerifyNeededTransactionData(true, true, amount, pin, "both"))
                     {
-                        accountSession.Account.Withdraw(amount, accountSession.Account);
+                        accountSession.Account.Withdraw(amount);
                     }
                     break;
 
@@ -82,8 +82,8 @@ namespace CSharpBankProject.src.BankConsole.Services
                         if (accountSession.Account.Pin == pin)
                         {
                             //withdraw accountsession deposit targetaccount
-                            accountSession.Account.Withdraw(amount, accountSession.Account);
-                            targetAccount.Deposit(amount, targetAccount);
+                            accountSession.Account.Withdraw(amount);
+                            targetAccount.Deposit(amount);
                         }
                     }
                     break;

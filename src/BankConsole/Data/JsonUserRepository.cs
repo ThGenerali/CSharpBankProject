@@ -63,7 +63,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         public void AddUser(User user)
         {
             string newUser = JsonSerializer.Serialize(user);
-            File.AppendAllTextAsync(jsonFIlePath, newUser);
+            File.AppendAllText(jsonFIlePath, newUser);
         }
     }
 }

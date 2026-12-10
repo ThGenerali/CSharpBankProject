@@ -30,18 +30,18 @@ namespace CSharpBankProject.src.BankConsole.Models
             this.Pin = pin;
         }
 
-        public void Deposit(decimal amount, Account account)
+        public void Deposit(decimal amount)
         {
             this.Balance += amount;
-            accountRepository.UpdateAccount(Id, account, "Balance");
+            accountRepository.UpdateAccount(Id, "Balance", updatedBalance: Balance);
             Console.WriteLine($"Deposit of {amount} successful. New balance: {Balance.ToString("0.00")}");
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
-        public void Withdraw (decimal amount, Account account)
+        public void Withdraw (decimal amount)
         {
             this.Balance -= amount;
-            accountRepository.UpdateAccount(Id, account, "Balance");
+            accountRepository.UpdateAccount(Id, "Balance", updatedBalance: Balance);
             Console.WriteLine($"Withdrawal of {amount} successful. New balance: {Balance.ToString("0.00")}");
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
@@ -49,7 +49,7 @@ namespace CSharpBankProject.src.BankConsole.Models
         public void UpdatePin(int newPin, Account account)
         {
             this.Pin = newPin;
-            accountRepository.UpdateAccount(Id, account, "Pin");
+            accountRepository.UpdateAccount(Id, "PIN", updatedPin: Pin);
             Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 

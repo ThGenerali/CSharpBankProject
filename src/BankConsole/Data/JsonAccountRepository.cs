@@ -70,11 +70,11 @@ namespace CSharpBankProject.src.BankConsole.Data
         public void AddAccount(Account account)
         {
             string newAccount = JsonSerializer.Serialize(account);
-            File.AppendAllTextAsync(jsonFIlePath, newAccount);// Append the serialized account to the JSON file.
+            File.AppendAllText(jsonFIlePath, newAccount);// Append the serialized account to the JSON file.
         }
 
         //The update account have to get a json property by Id, then update the account with the new values, and finally write the updated JSON back to the file.
-        public void UpdateAccount(Guid Id, Account account, string UpdateType)
+        public void UpdateAccount(Guid Id, string updateType, decimal updatedBalance = default, int updatedPin = default)
         {
             using JsonDocument document = JsonDocument.Parse(json);
             JsonElement Accounts = document.RootElement.GetProperty("Account");
@@ -84,15 +84,19 @@ namespace CSharpBankProject.src.BankConsole.Data
                 if (accountElement.GetProperty("Id").GetGuid() == Id)
                 {
                     Account OldAccount = JsonSerializer.Deserialize<Account>(accountElement.GetRawText()); // Deserialize the JSON element into an Account object that matches the provided Id.
-                    if (UpdateType == "Balance")
+                    switch (updateType)
                     {
-                        // Update the account properties with the new values
-                        OldAccount.Balance = account.Balance;
-                    } else
-                    {
-                        // Update the account properties with the new values
-                        OldAccount.Pin = account.Pin;
-                    }
+                        case "Balance": // Update the account properties with the new values
+                            OldAccount.Balance = updatedBalance;
+                            break;
+
+                        case "PIN": // Update the account properties with the new values
+                            OldAccount.Pin = updatedPin;
+                            break;
+
+                        default:
+                            break;
+                    } 
 
                     // Serialize the updated account back to JSON
                     string updatedAccount = JsonSerializer.Serialize(OldAccount);
