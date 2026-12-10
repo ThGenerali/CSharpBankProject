@@ -1,275 +1,101 @@
-﻿using CSharpBankProject.src.BankConsole.Data;
-using CSharpBankProject.src.BankConsole.Models;
+﻿using CSharpBankProject.src.BankConsole.Models;
+using CSharpBankProject.src.BankConsole.Data;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Xml.Linq;
-
-
 
 namespace CSharpBankProject.src.BankConsole.Services
 {
     internal class Services
     {
-        TextInfo textInfo = CultureInfo.CurrentCulture.TextInfo;
-        private ServiceRepository serviceRepository = new ServiceRepository();
+        private readonly UserRepository userRepository = new UserRepository();
+        private readonly AccountRepository accountRepository = new AccountRepository();
+        private RegisterService registerService;
+        private LoginService loginService;
+        private AccountServices accountService;
 
-        public void RegisterUser()
+        public Services()
         {
-            try
-            {
-                Console.WriteLine("Please enter your name: ");
-                string name = Console.ReadLine();
-                name = textInfo.ToTitleCase(name.ToLower());
-                Console.Clear();
-                Console.WriteLine("Please enter your surname: ");
-                string surname = Console.ReadLine();
-                surname = textInfo.ToTitleCase(surname.ToLower());
-                Console.Clear();
-                if (serviceRepository.verifyNameAndSurname(name, surname))
-                {
-                    Console.WriteLine($"Are you sure you want to register with the name: {name.Trim()} {surname.Trim()}? (y/n)");
-                    char confirmation = Console.ReadKey().KeyChar;
-                    Console.Clear();
-                    confirmation = char.ToLower(confirmation);
-                    if (confirmation == 'y')
-                    {
-                        string username = $"{name.Trim()} {surname.Trim()}";
-                        Console.WriteLine("Please enter your password: ");
-                        string password = Console.ReadLine();
-                        Console.Clear();
-                        Console.WriteLine("Please confirm your password: ");
-                        string confirmPassword = Console.ReadLine();
-                        Console.Clear();
-                        if (!string.IsNullOrEmpty(password) && !string.IsNullOrEmpty(confirmPassword) && serviceRepository.VerifyRegisterPassword(password, confirmPassword))
-                        {
-                            bool validPin = false;
-                            while (!validPin)
-                            {
-                                Console.WriteLine("Please enter your4-digit PIN: ");
-                                int pin = int.Parse(Console.ReadLine());
-                                Console.Clear();
-                                if (serviceRepository.Verify4DigitPin(pin))
-                                {
-                                    validPin = true;
-                                    serviceRepository.RegisterUser(name, username, password, pin);
-                                    Console.WriteLine($"The user {username} has been registred!");
-                                }
-                            }
-                        }
-                    }
-                }
-                System.Threading.Thread.Sleep(3000);
-                Console.Clear();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                System.Threading.Thread.Sleep(2000);
-                Console.Clear();
-            }
-            
+            registerService = new RegisterService(userRepository, accountRepository);
+            loginService = new LoginService(userRepository);
+            accountService = new AccountServices(userRepository, accountRepository);
         }
 
-        public (string UserName, string Balance) LoginMenu()
+        //Login methods
+        private User LoginUser(string username, string password)
         {
-            try
-            {
-                Console.WriteLine("Please enter your name and surname:");
-                string nameLogin = Console.ReadLine();
-                Console.Clear();
-                Console.WriteLine("Please enter your password: ");
-                string password = Console.ReadLine();
-                Console.WriteLine("Logging in...");
-                System.Threading.Thread.Sleep(3000);
-                Console.Clear();
-                var userAccount = serviceRepository.Login(nameLogin, password);
-                //if (userAccount != default)
-                //{
-                Console.WriteLine("Login successful.");
-                System.Threading.Thread.Sleep(1500);
-                Console.Clear();
-                return userAccount;
-                //} 
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                System.Threading.Thread.Sleep(2000);
-                Console.Clear();
-                return default;
-            }
+            return loginService.Login(username, password);
         }
 
-        public void Transaction()
+        public(string Username, string Balance) Login(string username, string password)
         {
-            Console.WriteLine(@"
-1. Deposit
-2. Withdraw
-3. Transfer
-4. Cancel Transaction
-Please select a transaction type:
-");
-            int transactionType = int.Parse(Console.ReadKey().KeyChar.ToString());
-            Console.Clear();
-            switch (transactionType)
-            {
-                case 1:
-                    try
-                    {
-                        Console.WriteLine("You selected Deposit.");
-                        Console.WriteLine("Please enter the amount: ");
-                        decimal depositAmount = Convert.ToDecimal(Console.ReadLine());
-                        Console.Clear();
-                        Console.WriteLine("Please enter your PIN: ");
-                        int depositPin = Convert.ToInt32(Console.ReadLine());
-                        Console.Clear();
-                        Console.WriteLine("Processing deposit...");
-                        System.Threading.Thread.Sleep(2000);
-                        serviceRepository.Deposit(depositAmount, depositPin);
-                        System.Threading.Thread.Sleep(2000);
-                        Console.Clear();
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"An error occurred: {ex.Message}");
-                        System.Threading.Thread.Sleep(2000);
-                        Console.Clear();
-                    }
-
-                    break;
-                case 2:
-                    try
-                    {
-                        Console.WriteLine("You selected Withdraw.");
-                        Console.WriteLine("Please enter the amount: ");
-                        decimal withdrawAmount = Convert.ToDecimal(Console.ReadLine());
-                        Console.Clear();
-                        Console.WriteLine("Please enter your PIN: ");
-                        int withdrawPin = Convert.ToInt32(Console.ReadLine());
-                        Console.Clear();
-                        Console.WriteLine("Processing withdrawal...");
-                        System.Threading.Thread.Sleep(2000);
-                        serviceRepository.Withdraw(withdrawAmount, withdrawPin);
-                        System.Threading.Thread.Sleep(2000);
-                        Console.Clear();
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"An error occurred: {ex.Message}");
-                        System.Threading.Thread.Sleep(2000);
-                        Console.Clear();
-                    }
-                    break;
-                case 3:
-                    try
-                    {
-                        Console.WriteLine("You selected Transfer.");
-                        Console.WriteLine("Please enter the target account number: ");
-                        int targetAccountNumber = Convert.ToInt32(Console.ReadLine());
-                        Console.Clear();
-                        var targetAccountName = serviceRepository.GetUserNameByAccountNumber(targetAccountNumber);
-                        if (!string.IsNullOrEmpty(targetAccountName))
-                        {
-                            Console.WriteLine($"You are transferring to {targetAccountName}. Are you sure? (y/n)");
-                            char confirmation = Console.ReadKey().KeyChar;
-                            Console.Clear();
-                            if (char.ToLower(confirmation) != 'y')
-                            {
-                                Console.WriteLine("Transfer cancelled.");
-                                System.Threading.Thread.Sleep(2000);
-                                Console.Clear();
-                                break;
-                            }
-                            Console.WriteLine("Please enter the amount: ");
-                            decimal transferAmount = Convert.ToDecimal(Console.ReadLine());
-                            Console.Clear();
-                            Console.WriteLine("Please enter your PIN: ");
-                            int transferPin = Convert.ToInt32(Console.ReadLine());
-                            Console.Clear();
-                            Console.WriteLine("Processing transfer...");
-                            System.Threading.Thread.Sleep(2000);
-                            serviceRepository.Transfer(targetAccountNumber, transferAmount, transferPin);
-                            Console.Clear();
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"An error occurred: {ex.Message}");
-                        System.Threading.Thread.Sleep(2000);
-                        Console.Clear();
-                    }
-                    
-                    break;
-                case 4:
-                    Console.WriteLine("Transaction cancelled.");
-                    System.Threading.Thread.Sleep(1000);
-                    break;
-                default:
-                    Console.WriteLine("Invalid selection. Please try again.");
-                    System.Threading.Thread.Sleep(1000);
-                    Console.Clear();
-                    break;
-            }
+            User user = LoginUser(username, password);
+            accountService.StartSession(user, user.Id);
+            return (user.Username, accountService.accountSession.Account.Balance.ToString("0.00"));
         }
-        public void ChangePinMenu()
+        //End of Login methods
+
+        //Register methods
+        public bool VerifyUsername(string name, string surname)
         {
-            try
-            {
-                Console.WriteLine("Please enter your current PIN: ");
-                int currentPin = int.TryParse(Console.ReadLine(), out int tempCurrentPin) ? tempCurrentPin : 0;
-                Console.WriteLine("Please enter your new PIN: ");
-                int newPin = int.TryParse(Console.ReadLine(), out int tempNewPin) ? tempNewPin : 0;
-                if (serviceRepository.Verify4DigitPin(newPin) && serviceRepository.Verify4DigitPin(currentPin))
-                {
-                    Console.WriteLine("Processing PIN change...");
-                    System.Threading.Thread.Sleep(1000);
-                    serviceRepository.UpdatePin(currentPin, newPin);
-                }
-                Thread.Sleep(1500);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                System.Threading.Thread.Sleep(2000);
-                Console.Clear();
-            }
-            
+            return registerService.VerifyNameAndSurname(name, surname);
         }
 
-        public void ShowAccountDetailsMenu()
+        public bool RegisterPassword(string password, string confirmPassword)
         {
-            try
-            {
-                Console.WriteLine("Please enter your PIN to view account details: ");
-                int pin = int.Parse(Console.ReadLine());
-                Console.Clear();
-                Console.WriteLine("Retrieving account details...");
-                System.Threading.Thread.Sleep(2000);
-                Console.Clear();
-                var accountDetails = serviceRepository.DisplayAccountInfo(pin);
-                if (accountDetails != default) {Console.WriteLine($"Account Details:\n\nName: {accountDetails.UserName}\nAccount Number: {accountDetails.AccountNumber}\nBalance: {accountDetails.Balance}");
-                }
-                Console.WriteLine("\nPress any key to return to the main menu.");
-                Console.ReadKey();
-                Console.Clear();  
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                System.Threading.Thread.Sleep(2000);
-                Console.Clear();
-            }
-                
+            return registerService.VerifyRegisterPassword(password, confirmPassword);
+        }
+
+        public void RegisterUser(string name, string username, string password, int pin)
+        {
+            registerService.RegisterUser(name, username, password, pin);
+        }
+
+        public bool VerifyPin(int pin)
+        {
+            return registerService.Verify4DigitPin(pin);
+        }
+        //End of Register methods
+
+        //Account methods
+        public string GetUserNameByAccountNumber(int accountNumber)
+        {
+            return accountService.GetUserNameByAccountNumber(accountNumber);
+        }
+
+        //Update to call a method and giving a type
+        public void Deposit(decimal amount, int pin)
+        {
+            accountService.Transaction(0, amount, pin, "Deposit");
+        }
+
+        public void Withdraw(decimal amount, int pin)
+        {
+            accountService.Transaction(0, amount, pin, "Withdraw");
+        }
+
+        public void Transfer(int targetAccountNumber, decimal amount, int pin)
+        {
+            accountService.Transaction(targetAccountNumber, amount, pin, "Transfer");
+        }
+        //Update these 3
+
+        public void UpdatePin(int currentPin, int newPin)
+        {
+            accountService.UpdatePin(currentPin, newPin);
+        }
+
+        public (string UserName, int AccountNumber, string Balance) DisplayAccountInfo(int pin)
+        {
+            return accountService.DisplayAccountInfo(pin);
         }
 
         public string GetUpdatedBalance()
         {
-            return serviceRepository.GetUpdatedBalance();
+            return accountService.GetUpdatedBalance();
         }
+        //End of Account methods
     }
 }
