@@ -1,1 +1,33 @@
-{"Id":"d9cfe5a6-8d2b-476e-b62a-456238853cf0","Name":"Thiago","Username":"Thiago Generali","Password":"th123"}
+[
+  {
+    "Id": "d9cfe5a6-8d2b-476e-b62a-456238853cf0",
+    "Name": "Thiago",
+    "Username": "Thiago Generali",
+    "Password": "th123"
+  },
+  {
+    "Id": "6be1d9aa-aace-4f21-a67a-195f31469480",
+    "Name": "Theo",
+    "Username": "Theo Mudesto",
+    "Password": "t123"
+  },
+  {
+    "Id": "142212f8-3388-42b2-9a20-4f18d2c5b8b3",
+    "Name": "Leo",
+    "Username": "Leo Top",
+    "Password": "l123"
+  },
+  {
+    "Id": "8de79945-8910-4c6b-b464-5f579cccae88",
+    "Name": "Theo",
+    "Username": "Theo Theo",
+    "Password": "t123"
+  }
+,
+{
+  "Id": "2d21a0cd-cb6f-4228-9727-b62ea6e27539",
+  "Name": "T",
+  "Username": "T T",
+  "Password": "1"
+}
+]

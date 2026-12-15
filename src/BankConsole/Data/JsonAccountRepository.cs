@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace CSharpBankProject.src.BankConsole.Data
@@ -11,9 +12,12 @@ namespace CSharpBankProject.src.BankConsole.Data
     //The JsonAccountRepository class is responsible for managing the accounts in the banking application using a JSON file as the data storage. It implements the IAccountRepository interface, which defines the methods for accessing and manipulating account data.
     internal class JsonAccountRepository : IAccountRepository
     {
-        private const string jsonFIlePath = "../../../src/BankConsole/Data/DBprototype/Account.json";
-        string json = File.ReadAllText(jsonFIlePath);
-
+        private const string jsonFilePath = "../../../src/BankConsole/Data/DBprototype/Account.json";
+        string json = File.ReadAllText(jsonFilePath);
+        JsonSerializerOptions options = new JsonSerializerOptions
+        {
+            WriteIndented = true,
+        };
         //The GetOwnAccount method retrieves an account from the JSON file based on the provided account Id. It parses the JSON data, searches for the account with the matching Id, and returns the corresponding Account object if found; otherwise, it returns null.
         public Account? GetOwnAccount(Guid Id)
         {
@@ -24,16 +28,15 @@ namespace CSharpBankProject.src.BankConsole.Data
             else
             {
                 using JsonDocument document = JsonDocument.Parse(json);
-                JsonElement Accounts = document.RootElement.GetProperty("Account");
+                JsonElement root = document.RootElement;
 
-                foreach (JsonElement account in Accounts.EnumerateArray())
+
+                foreach (JsonElement account in root.EnumerateArray().GetEnumerator())
                 {
-
-                    if (account.GetProperty("Id").GetGuid() == Id)
-                    {
-                        Account? ownAccount = JsonSerializer.Deserialize<Account>(account.GetRawText()); // Deserialize the JSON element into an Account object that matches the provided Id.
-                        return ownAccount;
-                    }
+                        if (account.GetProperty("Id").GetGuid() == Id)
+                        {
+                            return JsonSerializer.Deserialize<Account>(account);
+                        }
                 }
                 return null;
             }
@@ -51,15 +54,15 @@ namespace CSharpBankProject.src.BankConsole.Data
             else
             {
                 using JsonDocument document = JsonDocument.Parse(json);
-                JsonElement Accounts = document.RootElement.GetProperty("Account");
+                JsonElement root = document.RootElement;
 
-                foreach (JsonElement account in Accounts.EnumerateArray())
+                foreach (JsonElement account in root.EnumerateArray().GetEnumerator())
                 {
 
                     if (account.GetProperty("Account").GetInt32() == AccountNumber)
                     {
-                        Account? targetAccount = JsonSerializer.Deserialize<Account>(account.GetRawText()); // Deserialize the JSON element into an Account object that matches the provided account number.
-                        return targetAccount;
+                        // Deserialize the JSON element into an Account object that matches the provided account number.
+                        return JsonSerializer.Deserialize<Account>(account); ;
                     }
                 }
                 return null;
@@ -69,8 +72,28 @@ namespace CSharpBankProject.src.BankConsole.Data
         //The AddAccount method serializes the provided Account object into JSON format and appends it to the JSON file specified by jsonFIlePath. This allows for adding new accounts to the data storage.
         public void AddAccount(Account account)
         {
-            string newAccount = JsonSerializer.Serialize(account);
-            File.AppendAllText(jsonFIlePath, newAccount);// Append the serialized account to the JSON file.
+            string newAccount = JsonSerializer.Serialize(account, options);
+            string newAccountJson;
+
+            
+
+            // Add a comma if the array already contains an account.
+            if (json.TrimEnd() != "[")
+            {
+                json = json.Replace(']', ',') + Environment.NewLine + newAccount + Environment.NewLine + ']';
+            }
+            else if (string.IsNullOrEmpty(json))
+            {
+                json = "[" + Environment.NewLine + newAccount + Environment.NewLine + ']';
+            }
+            else
+            {
+                json.TrimEnd().TrimEnd(']');
+                json = Environment.NewLine + newAccount + Environment.NewLine + ']';
+            }
+   
+                File.WriteAllText(jsonFilePath,json);
+            
         }
 
         //The update account have to get a json property by Id, then update the account with the new values, and finally write the updated JSON back to the file.
@@ -99,10 +122,10 @@ namespace CSharpBankProject.src.BankConsole.Data
                     } 
 
                     // Serialize the updated account back to JSON
-                    string updatedAccount = JsonSerializer.Serialize(OldAccount);
+                    string updatedAccount = JsonSerializer.Serialize(OldAccount, options);
                     //Replace the old account in the JSON file with the updated account
                     string updatedJson = json.Replace(accountElement.GetRawText(), updatedAccount);
-                    File.WriteAllText(jsonFIlePath, updatedJson); // Write the updated JSON back to the file.
+                    File.WriteAllText(jsonFilePath, updatedJson); // Write the updated JSON back to the file.
                 }
             }
         }

@@ -32,7 +32,7 @@ namespace CSharpBankProject.src.BankConsole.Services
         {
             if (confirmPassword == password) { return true; }
             throw new InvalidOperationException("Passwords do not match.");
-        }
+        } 
 
 
         public void RegisterUser(string name, string username, string password, int pin)

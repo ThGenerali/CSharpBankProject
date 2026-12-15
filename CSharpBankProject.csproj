@@ -7,6 +7,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ProjectExtensions><VisualStudio><UserProperties /></VisualStudio></ProjectExtensions>
+  <ProjectExtensions><VisualStudio><UserProperties src_4bankconsole_4data_4dbprototype_4user_1json__JsonSchema="https://aaes.ai/spec/v1/evidence-pack-manifest.schema.json" /></VisualStudio></ProjectExtensions>
 
 </Project>

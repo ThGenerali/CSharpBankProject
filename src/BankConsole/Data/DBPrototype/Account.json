@@ -1,1 +1,33 @@
-{"Id":"d9cfe5a6-8d2b-476e-b62a-456238853cf0","Account":458488,"Balance":0,"PIN":1234}
+[
+  {
+    "Id": "d9cfe5a6-8d2b-476e-b62a-456238853cf0",
+    "Account": 458488,
+    "Balance": 0,
+    "PIN": 1234
+  },
+  {
+    "Id": "6be1d9aa-aace-4f21-a67a-195f31469480",
+    "Account": 499349,
+    "Balance": 0,
+    "PIN": 4321
+  },
+  {
+    "Id": "142212f8-3388-42b2-9a20-4f18d2c5b8b3",
+    "Account": 599163,
+    "Balance": 0,
+    "PIN": 5432
+  },
+  {
+    "Id": "8de79945-8910-4c6b-b464-5f579cccae88",
+    "Account": 170542,
+    "Balance": 0,
+    "PIN": 1234
+  }
+,
+{
+  "Id": "2d21a0cd-cb6f-4228-9727-b62ea6e27539",
+  "Account": 650870,
+  "Balance": 0,
+  "PIN": 1234
+}
+]
