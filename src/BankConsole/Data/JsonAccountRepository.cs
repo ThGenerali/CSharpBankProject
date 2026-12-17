@@ -73,23 +73,22 @@ namespace CSharpBankProject.src.BankConsole.Data
         public void AddAccount(Account account)
         {
             string newAccount = JsonSerializer.Serialize(account, options);
-            string newAccountJson;
 
-            
-
-            // Add a comma if the array already contains an account.
-            if (json.TrimEnd() != "[")
+            // If the file has no content starts adding the opening bracket, then the content, and the the closing bracket 
+            if (string.IsNullOrWhiteSpace(json))
             {
-                json = json.Replace(']', ',') + Environment.NewLine + newAccount + Environment.NewLine + ']';
+                json = '[' + Environment.NewLine + newAccount + Environment.NewLine + ']';
+                
             }
-            else if (string.IsNullOrEmpty(json))
+            //If the file just has the brackets starts removing the closing bracket, then adding the content, and then closing it
+            else if (json.TrimEnd(']').TrimEnd() == "[")
             {
-                json = "[" + Environment.NewLine + newAccount + Environment.NewLine + ']';
+                json = json.TrimEnd(']').TrimEnd() + Environment.NewLine + newAccount + Environment.NewLine + ']';
             }
+            //If the file already has content starts replacing the closing bracket to a comma, then adding the content, and then closing it
             else
             {
-                json.TrimEnd().TrimEnd(']');
-                json = Environment.NewLine + newAccount + Environment.NewLine + ']';
+                json = json.TrimEnd(']').TrimEnd() + ',' + Environment.NewLine + newAccount + Environment.NewLine + ']';
             }
    
                 File.WriteAllText(jsonFilePath,json);
