@@ -21,7 +21,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         //The GetOwnAccount method retrieves an account from the JSON file based on the provided account Id. It parses the JSON data, searches for the account with the matching Id, and returns the corresponding Account object if found; otherwise, it returns null.
         public Account? GetOwnAccount(Guid Id)
         {
-            if (string.IsNullOrEmpty(json))
+            if (string.IsNullOrWhiteSpace(json))
             {
                 return null;
             }
@@ -58,7 +58,6 @@ namespace CSharpBankProject.src.BankConsole.Data
 
                 foreach (JsonElement account in root.EnumerateArray().GetEnumerator())
                 {
-
                     if (account.GetProperty("Account").GetInt32() == AccountNumber)
                     {
                         // Deserialize the JSON element into an Account object that matches the provided account number.

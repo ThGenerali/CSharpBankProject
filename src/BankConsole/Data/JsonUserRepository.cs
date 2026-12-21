@@ -6,6 +6,7 @@ using System.Linq;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace CSharpBankProject.src.BankConsole.Data
@@ -22,20 +23,20 @@ namespace CSharpBankProject.src.BankConsole.Data
         // Get a user by their username and password from the JSON file
         public User? GetOwnUser(string username, string password)
         {
-            if (string.IsNullOrEmpty(json))
+            if (string.IsNullOrWhiteSpace(json))
             {
                 return null;
             }
             else
             {
                 using JsonDocument document = JsonDocument.Parse(json);
-                JsonElement users = document.RootElement.GetProperty("User");
+                JsonElement users = document.RootElement;
 
-                foreach (JsonElement user in users.EnumerateArray())
+                foreach (JsonElement user in users.EnumerateArray().GetEnumerator())
                 {
-                    string storedUsername = user.GetProperty("Username").GetString() ?? string.Empty;
+                    string storedUsername = user.GetProperty("Username").GetString().ToLower() ?? string.Empty;
                     string storedPassword = user.GetProperty("Password").GetString() ?? string.Empty;
-
+                    storedUsername = Regex.Replace(storedUsername, @"\s", "");
                     if (storedUsername.Trim() == username && storedPassword == password)
                     {
                         User? ownUser = JsonSerializer.Deserialize<User>(user.GetRawText());
@@ -49,19 +50,25 @@ namespace CSharpBankProject.src.BankConsole.Data
         // Get a user by their ID from the JSON file
         public User? GetTargetUser(Guid Id)
         {
-            using JsonDocument document = JsonDocument.Parse(json);
-            JsonElement users = document.RootElement.GetProperty("User");
-
-            foreach (JsonElement user in users.EnumerateArray())
+            if (string.IsNullOrWhiteSpace(json))
             {
-                Guid storedId = user.GetProperty("Id").GetGuid();
-                if (storedId == Id)
+                return null;
+            }
+            else
+            {
+                using JsonDocument document = JsonDocument.Parse(json);
+                JsonElement root = document.RootElement;
+
+
+                foreach (JsonElement user in root.EnumerateArray().GetEnumerator())
                 {
-                    User? targetUser = JsonSerializer.Deserialize<User>(user.GetRawText());
-                    return targetUser;
+                    if (user.GetProperty("Id").GetGuid() == Id)
+                    {
+                        return JsonSerializer.Deserialize<User>(user);
+                    }
                 }
-            } 
-            return null;
+                return null;
+            }
         }
 
         // Add a new user to the JSON file
