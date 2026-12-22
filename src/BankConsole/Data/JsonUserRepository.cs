@@ -14,7 +14,7 @@ namespace CSharpBankProject.src.BankConsole.Data
     internal class JsonUserRepository : IUserRepository
     {
         private const string jsonFilePath = "../../../src/BankConsole/Data/DBprototype/User.json";
-        string json = File.ReadAllText(jsonFilePath);
+        
         JsonSerializerOptions options = new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -23,6 +23,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         // Get a user by their username and password from the JSON file
         public User? GetOwnUser(string username, string password)
         {
+            string json = File.ReadAllText(jsonFilePath);
             if (string.IsNullOrWhiteSpace(json))
             {
                 return null;
@@ -50,6 +51,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         // Get a user by their ID from the JSON file
         public User? GetTargetUser(Guid Id)
         {
+            string json = File.ReadAllText(jsonFilePath);
             if (string.IsNullOrWhiteSpace(json))
             {
                 return null;
@@ -74,6 +76,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         // Add a new user to the JSON file
         public void AddUser(User user)
         {
+            string json = File.ReadAllText(jsonFilePath);
             string newUser = JsonSerializer.Serialize(user, options);
 
             // If the file has no content starts adding the opening bracket, then the content, and the the closing bracket 

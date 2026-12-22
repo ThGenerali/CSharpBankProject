@@ -13,7 +13,7 @@ namespace CSharpBankProject.src.BankConsole.Data
     internal class JsonAccountRepository : IAccountRepository
     {
         private const string jsonFilePath = "../../../src/BankConsole/Data/DBprototype/Account.json";
-        string json = File.ReadAllText(jsonFilePath);
+        
         JsonSerializerOptions options = new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -21,6 +21,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         //The GetOwnAccount method retrieves an account from the JSON file based on the provided account Id. It parses the JSON data, searches for the account with the matching Id, and returns the corresponding Account object if found; otherwise, it returns null.
         public Account? GetOwnAccount(Guid Id)
         {
+            string json = File.ReadAllText(jsonFilePath);
             if (string.IsNullOrWhiteSpace(json))
             {
                 return null;
@@ -46,7 +47,8 @@ namespace CSharpBankProject.src.BankConsole.Data
 
         //The GetTargetAccount method retrieves an account from the JSON file based on the provided account number. It parses the JSON data, searches for the account with the matching account number, and returns the corresponding Account object if found; otherwise, it returns null.
         public Account? GetTargetAccount(int AccountNumber)
-        { 
+        {
+            string json = File.ReadAllText(jsonFilePath);
             if (string.IsNullOrEmpty(json))
             {
                 return null;
@@ -71,6 +73,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         //The AddAccount method serializes the provided Account object into JSON format and appends it to the JSON file specified by jsonFIlePath. This allows for adding new accounts to the data storage.
         public void AddAccount(Account account)
         {
+            string json = File.ReadAllText(jsonFilePath);
             string newAccount = JsonSerializer.Serialize(account, options);
 
             // If the file has no content starts adding the opening bracket, then the content, and the the closing bracket 
@@ -97,6 +100,7 @@ namespace CSharpBankProject.src.BankConsole.Data
         //The update account have to get a json property by Id, then update the account with the new values, and finally write the updated JSON back to the file.
         public void UpdateAccount(Guid Id, string updateType, decimal updatedBalance = default, int updatedPin = default)
         {
+            string json = File.ReadAllText(jsonFilePath);
             using JsonDocument document = JsonDocument.Parse(json);
             JsonElement Accounts = document.RootElement;
 
