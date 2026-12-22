@@ -98,13 +98,13 @@ namespace CSharpBankProject.src.BankConsole.Data
         public void UpdateAccount(Guid Id, string updateType, decimal updatedBalance = default, int updatedPin = default)
         {
             using JsonDocument document = JsonDocument.Parse(json);
-            JsonElement Accounts = document.RootElement.GetProperty("Account");
+            JsonElement Accounts = document.RootElement;
 
-            foreach(JsonElement accountElement in Accounts.EnumerateArray())
+            foreach(JsonElement accountElement in Accounts.EnumerateArray().GetEnumerator())
             {
                 if (accountElement.GetProperty("Id").GetGuid() == Id)
                 {
-                    Account OldAccount = JsonSerializer.Deserialize<Account>(accountElement.GetRawText()); // Deserialize the JSON element into an Account object that matches the provided Id.
+                    Account OldAccount = JsonSerializer.Deserialize<Account>(accountElement); // Deserialize the JSON element into an Account object that matches the provided Id.
                     switch (updateType)
                     {
                         case "Balance": // Update the account properties with the new values

@@ -82,8 +82,8 @@ namespace CSharpBankProject.src.BankConsole.Services
                         if (accountSession.Account.Pin == pin)
                         {
                             //withdraw accountsession deposit targetaccount
-                            accountSession.Account.Withdraw(amount);
                             targetAccount.Deposit(amount);
+                            accountSession.Account.Withdraw(amount);
                         }
                     }
                     break;

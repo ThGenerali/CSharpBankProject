@@ -41,7 +41,7 @@ namespace CSharpBankProject.src.BankConsole.Data
 
         public void UpdateAccount(Guid Id, string UpdateType, decimal updatedBalance = default, int updatedPin = default)
         {
-            linkAccountJsonRepository.UpdateAccount(Id, UpdateType);
+            linkAccountJsonRepository.UpdateAccount(Id, UpdateType, updatedBalance, updatedPin);
         }
 
         //Generate a unique account number for a new account
