@@ -1,9 +1,11 @@
 ﻿using CSharpBankProject.src.BankConsole.Data;
+using CSharpBankProject.src.BankConsole.Interfaces;
 using CSharpBankProject.src.BankConsole.Models;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -56,7 +58,10 @@ namespace CSharpBankProject.src.BankConsole.Services
                 case "Deposit":
                     if(VerifyNeededTransactionData(false, true, 0, pin, "pin"))
                     { 
-                        accountSession.Account.Deposit(amount); 
+                        accountSession.Account.Deposit(amount);
+                        AccountRepository.UpdateAccount(accountSession.Account.Id, "Balance", updatedBalance: accountSession.Account.Balance);
+                        Console.WriteLine($"Deposit of {amount} successful. New balance: {accountSession.Account.Balance.ToString("0.00")}");
+                        Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
                     }
                     break;
 
@@ -64,6 +69,9 @@ namespace CSharpBankProject.src.BankConsole.Services
                     if (VerifyNeededTransactionData(true, true, amount, pin, "both"))
                     {
                         accountSession.Account.Withdraw(amount);
+                        AccountRepository.UpdateAccount(accountSession.Account.Id, "Balance", updatedBalance: accountSession.Account.Balance);
+                        Console.WriteLine($"Withdrawal of {amount} successful. New balance: {accountSession.Account.Balance.ToString("0.00")}");
+                        Thread.Sleep(2000);// Wait for 2 seconds before returning to the main menu
                     }
                     break;
 
@@ -81,9 +89,14 @@ namespace CSharpBankProject.src.BankConsole.Services
                         }
                         if (accountSession.Account.Pin == pin)
                         {
+                            User targetUser = UserRepository.GetTargetUser(targetAccount.Id);
                             //withdraw accountsession deposit targetaccount
-                            targetAccount.Deposit(amount);
                             accountSession.Account.Withdraw(amount);
+                            AccountRepository.UpdateAccount(accountSession.Account.Id, "Balance", updatedBalance: accountSession.Account.Balance);
+                            targetAccount.Deposit(amount);
+                            AccountRepository.UpdateAccount(targetAccount.Id, "Balance", updatedBalance: targetAccount.Balance);
+                            Console.WriteLine($"Tansfer of {amount} to {targetUser.Username} successful! New balance: {accountSession.Account.Balance.ToString("0.00")}.");
+                            Thread.Sleep(2000);// Wait for 2 seconds before returning to the main menu
                         }
                     }
                     break;
@@ -151,7 +164,12 @@ namespace CSharpBankProject.src.BankConsole.Services
         public void UpdatePin(int currentPin, int newPin) 
         { 
             if(currentPin == accountSession.Account.Pin && currentPin != newPin)
-            { accountSession.Account.UpdatePin(newPin, accountSession.Account); }
+            {
+                accountSession.Account.UpdatePin(newPin, accountSession.Account);
+                AccountRepository.UpdateAccount(accountSession.Account.Id, "PIN", updatedPin: accountSession.Account.Pin);
+                Console.WriteLine("Your PIN has been updated!");
+                Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu    
+            }
             else if (currentPin == newPin)
             { throw new InvalidOperationException("Your PIN is already it."); } 
             else

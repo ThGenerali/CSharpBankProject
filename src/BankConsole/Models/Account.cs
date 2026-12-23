@@ -12,7 +12,7 @@ namespace CSharpBankProject.src.BankConsole.Models
 {
     internal class Account
     {
-        AccountRepository accountRepository = new AccountRepository();
+        
         [JsonPropertyName("Id")]
         public Guid Id { get; set; }
         [JsonPropertyName("Account")]
@@ -33,24 +33,16 @@ namespace CSharpBankProject.src.BankConsole.Models
         public void Deposit(decimal amount)
         {
             this.Balance += amount;
-            accountRepository.UpdateAccount(Id, "Balance", updatedBalance: Balance);
-            Console.WriteLine($"Deposit of {amount} successful. New balance: {Balance.ToString("0.00")}");
-            Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
         public void Withdraw (decimal amount)
         {
             this.Balance -= amount;
-            accountRepository.UpdateAccount(Id, "Balance", updatedBalance: Balance);
-            Console.WriteLine($"Withdrawal of {amount} successful. New balance: {Balance.ToString("0.00")}");
-            Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
         public void UpdatePin(int newPin, Account account)
         {
             this.Pin = newPin;
-            accountRepository.UpdateAccount(Id, "PIN", updatedPin: Pin);
-            Thread.Sleep(2000); // Wait for 2 seconds before returning to the main menu
         }
 
     }
